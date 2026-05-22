@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NSTU Code Breaker | Mastermind</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0e2a38, #021016);
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255,255,245,0.08);
+            backdrop-filter: blur(16px);
+            border-radius: 64px;
+            padding: 24px 25px 35px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,200,0.2);
+            border: 1px solid rgba(255,200,100,0.4);
+        }
+        .story {
+            background: rgba(255,245,220,0.9);
+            border-radius: 42px;
+            padding: 14px 22px;
+            margin-bottom: 28px;
+            border-left: 12px solid #ffaa33;
+            backdrop-filter: blur(4px);
+        }
+        .story h1 { font-size: 1.9rem; display: flex; gap: 12px; color: #1f4a3c; }
+        .story h1::before { content: "🔓"; font-size: 2rem; }
+        .story-text { background: #fff0da; padding: 8px 16px; border-radius: 60px; font-size: 0.9rem; }
+        .game-layout { display: flex; flex-wrap: wrap; gap: 25px; }
+        .card-pool { flex: 2; min-width: 260px; background: rgba(30,58,47,0.6); border-radius: 48px; padding: 20px; backdrop-filter: blur(4px); }
+        .faculty-cards { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+        .faculty-card {
+            background: linear-gradient(145deg, #fff5e6, #ffe0c0);
+            width: 100px; padding: 12px 5px; border-radius: 28px;
+            text-align: center; font-weight: bold; cursor: pointer;
+            transition: 0.1s linear; box-shadow: 0 8px 0 #b97f2e;
+            border: 1px solid #ffcd8a;
+        }
+        .faculty-card:active { transform: translateY(3px); box-shadow: 0 2px 0 #b97f2e; }
+        .guess-area { background: rgba(0,0,0,0.4); border-radius: 44px; padding: 18px; margin-top: 20px; backdrop-filter: blur(4px); }
+        .guess-slots { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin: 15px 0; }
+        .guess-slot {
+            background: #e9ddbc; width: 95px; height: 115px; border-radius: 24px;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid #ffb347; box-shadow: inset 0 0 0 2px #fff4e0;
+            transition: 0.1s;
+        }
+        .guess-slot.filled { background: #ffe4b5; border: 3px solid #f7a81e; }
+        .check-btn {
+            background: linear-gradient(110deg, #ffaa44, #ff7e05);
+            border: none; font-size: 1.3rem; font-weight: bold; padding: 12px 28px;
+            border-radius: 60px; cursor: pointer; margin: 10px auto; display: block;
+            transition: 0.1s; box-shadow: 0 6px 12px black;
+        }
+        .check-btn:active { transform: scale(0.96); }
+        .history-area { flex: 2; background: rgba(0,0,0,0.4); border-radius: 48px; padding: 20px; backdrop-filter: blur(4px); }
+        .history-list { max-height: 420px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+        .attempt { background: #1e3a2f; border-radius: 32px; padding: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .attempt-card { background: #f5e2b2; color: #1f3d2c; padding: 6px 14px; border-radius: 40px; font-weight: bold; }
+        .green { color: #7effa0; font-weight: bold; }
+        .yellow { color: #ffdb7e; font-weight: bold; }
+        .stats-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-top: 25px; background: #0c2c20; padding: 10px 20px;
+            border-radius: 60px; color: #ffefc2; flex-wrap: wrap; gap: 12px;
+        }
+        .stats-left { display: flex; gap: 20px; align-items: baseline; }
+        .restart-btn, .back-btn {
+            background: #ffaa44; border: none; padding: 6px 28px; border-radius: 60px;
+            cursor: pointer; font-weight: bold;
+        }
+        .back-btn { background: #2c5a6e; color: white; }
+        .victory { background: #ffd966; text-align: center; margin-top: 18px; padding: 14px; border-radius: 60px; font-weight: bold; display: none; }
+        footer { text-align: center; margin-top: 25px; color: #bcddae; font-size: 0.7rem; }
+        @media (max-width: 700px) { .faculty-card { width: 70px; font-size: 0.7rem; } .guess-slot { width: 70px; height: 90px; } }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="story"><h1>⚙️ NSTU: Code Breaker</h1><div class="story-text">📡 Lab door code = <strong>4 faculties</strong> (repeats allowed). Guess → feedback: <span class="green">● green</span> = correct place, <span class="yellow">● yellow</span> = in code but wrong place. Crack it!</div></div>
+    <div class="game-layout"><div class="card-pool"><h3 style="color:#ffefc2;">📚 Faculty cards</h3><div class="faculty-cards" id="facultyCards"></div><div class="guess-area"><div style="text-align:center; font-weight:bold; color:#ffe0a3;">🔧 Your guess</div><div class="guess-slots" id="guessSlots"></div><button class="check-btn" id="checkGuessBtn">🔍 CHECK CODE</button></div></div><div class="history-area"><div class="history-title" style="color:#ffefc2;">📜 Attempt log</div><div class="history-list" id="historyList"><div style="color:#aaa; text-align:center;">No attempts yet</div></div></div></div>
+    <div class="stats-bar">
+        <div class="stats-left"><div>🎲 Moves: <span id="attemptCount">0</span></div></div>
+        <div><button class="back-btn" id="backMenuBtn">← Back to Menu</button><button class="restart-btn" id="restartGame">🔄 New game</button></div>
+    </div>
+    <div id="victoryMessage" class="victory"></div>
+    <footer>💡 Faculties can repeat. Greens + yellows show exact counts.</footer>
+</div>
+<script>
+    const FACULTIES = ["AVTF","REF","FLA","FEN","MTF","FB","FPMI","FGO"];
+    const CODE_LENGTH = 4;
+    let secretCode = [], currentGuess = [null,null,null,null], attempts = [], gameOver = false;
+    const facultyDiv = document.getElementById('facultyCards'), guessSlotsDiv = document.getElementById('guessSlots'), historyListDiv = document.getElementById('historyList'), attemptSpan = document.getElementById('attemptCount'), checkBtn = document.getElementById('checkGuessBtn'), restartBtn = document.getElementById('restartGame'), victoryMsgDiv = document.getElementById('victoryMessage');
+    function generateSecretCode(){ let c=[]; for(let i=0;i<CODE_LENGTH;i++) c.push(FACULTIES[Math.floor(Math.random()*FACULTIES.length)]); return c; }
+    function getFeedback(guess,secret){ let green=0,yellow=0, s=[...secret], g=[...guess]; for(let i=0;i<CODE_LENGTH;i++) if(g[i]===s[i]){ green++; g[i]=null; s[i]=null; } for(let i=0;i<CODE_LENGTH;i++) if(g[i]!==null){ let idx=s.indexOf(g[i]); if(idx!==-1){ yellow++; s[idx]=null; } } return {green,yellow}; }
+    function checkVictory(guess){ if(guess.join(',')===secretCode.join(',')){ gameOver=true; victoryMsgDiv.style.display='block'; victoryMsgDiv.innerHTML=`🎉🎓 VICTORY! 🎉🎓<br>Code cracked in ${attempts.length} moves!<br>You are an NSTU hacker! 🔓🏆`; checkBtn.disabled=true; return true; } return false; }
+    function addAttempt(guess){ if(gameOver) return false; if(guess.some(s=>s===null)){ alert("Fill all 4 slots!"); return false; } let {green,yellow}=getFeedback(guess,secretCode); attempts.push({guess:[...guess],green,yellow}); attemptSpan.innerText=attempts.length; renderHistory(); checkVictory(guess); currentGuess=[null,null,null,null]; renderGuessSlots(); renderFacultyCards(false); return true; }
+    function renderHistory(){ if(attempts.length===0){ historyListDiv.innerHTML='<div style="color:#aaa; text-align:center;">No attempts yet</div>'; return; } historyListDiv.innerHTML=''; attempts.forEach(att=>{ let div=document.createElement('div'); div.className='attempt'; let cardsDiv=document.createElement('div'); cardsDiv.className='attempt-cards'; att.guess.forEach(f=>{ let b=document.createElement('span'); b.className='attempt-card'; b.innerText=f; cardsDiv.appendChild(b); }); let fb=document.createElement('div'); fb.className='attempt-feedback'; fb.innerHTML=`<span class="green">● ${att.green}</span>   <span class="yellow">● ${att.yellow}</span>`; div.appendChild(cardsDiv); div.appendChild(fb); historyListDiv.appendChild(div); }); historyListDiv.scrollTop=historyListDiv.scrollHeight; }
+    function renderFacultyCards(resetSelected=true){ facultyDiv.innerHTML=''; FACULTIES.forEach((fac,idx)=>{ let card=document.createElement('div'); card.className='faculty-card'; card.innerText=fac; card.addEventListener('click',()=>{ if(gameOver) return; let empty=currentGuess.findIndex(s=>s===null); if(empty===-1){ alert("Clear a slot first (click on filled slot) or press 'Check Code'."); return; } currentGuess[empty]=fac; renderGuessSlots(); }); facultyDiv.appendChild(card); }); }
+    function renderGuessSlots(){ guessSlotsDiv.innerHTML=''; for(let i=0;i<CODE_LENGTH;i++){ let slot=document.createElement('div'); slot.className='guess-slot'; if(currentGuess[i]!==null){ slot.classList.add('filled'); slot.innerText=currentGuess[i]; let rm=document.createElement('span'); rm.innerText=' ❌'; rm.style.fontSize='0.7rem'; rm.style.marginLeft='8px'; rm.style.cursor='pointer'; rm.addEventListener('click',(e)=>{ e.stopPropagation(); if(gameOver) return; currentGuess[i]=null; renderGuessSlots(); }); slot.appendChild(rm); } else { slot.innerText='???'; let hint=document.createElement('div'); hint.innerText='tap card'; slot.appendChild(hint); } slot.addEventListener('click',()=>{ if(currentGuess[i]!==null && !gameOver){ currentGuess[i]=null; renderGuessSlots(); } }); guessSlotsDiv.appendChild(slot); } }
+    function newGame(){ secretCode=generateSecretCode(); currentGuess=[null,null,null,null]; attempts=[]; gameOver=false; checkBtn.disabled=false; victoryMsgDiv.style.display='none'; attemptSpan.innerText='0'; renderGuessSlots(); renderHistory(); renderFacultyCards(); }
+    function submitGuess(){ if(gameOver){ alert("Game over! Press 'New game'."); return; } addAttempt(currentGuess); renderGuessSlots(); }
+    checkBtn.addEventListener('click',submitGuess); restartBtn.addEventListener('click',newGame);
+    document.getElementById('backMenuBtn').addEventListener('click', () => { window.location.href = 'index.html'; });
+    newGame();
+</script>
+</body>
+</html>

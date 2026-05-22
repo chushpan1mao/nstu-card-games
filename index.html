@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NSTU Card Games – choose your challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 30%, #0a2f5a, #021a2b);
+            min-height: 100vh;
+            font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* анимированные частицы фона */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(white, rgba(255,255,255,0) 70%);
+            opacity: 0.05;
+            animation: rotateSlow 40s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotateSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .menu-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(10, 40, 55, 0.45);
+            backdrop-filter: blur(12px);
+            border-radius: 64px;
+            padding: 40px 30px 50px;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,240,0.25);
+            transition: all 0.3s;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFE6B0, #FFB347, #FFFFFF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .sub {
+            text-align: center;
+            color: #d9eafb;
+            font-size: 1.1rem;
+            margin-bottom: 55px;
+            font-weight: 400;
+            border-bottom: 1px dashed rgba(255,215,130,0.5);
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 8px;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 245, 0.92);
+            backdrop-filter: blur(4px);
+            border-radius: 36px;
+            padding: 24px 20px;
+            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            cursor: pointer;
+            box-shadow: 0 15px 25px -12px rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,210,100,0.6);
+            transform: translateY(0);
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px);
+            background: #fffef7;
+            box-shadow: 0 28px 35px -15px black;
+            border-color: #ffbb55;
+        }
+
+        .game-card:active {
+            transform: scale(0.98);
+            transition: 0.05s;
+        }
+
+        .game-icon {
+            font-size: 3.2rem;
+            margin-bottom: 16px;
+            filter: drop-shadow(2px 6px 8px rgba(0,0,0,0.2));
+        }
+
+        .game-title {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1f4a3c;
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+
+        .game-desc {
+            font-size: 0.9rem;
+            color: #2c4e3a;
+            margin-bottom: 18px;
+            line-height: 1.4;
+            opacity: 0.85;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(110deg, #ffae42, #ff7e05);
+            color: #1e2f1c;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            box-shadow: inset 0 1px 1px rgba(255,255,200,0.8), 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 55px;
+            color: #b8d4e5;
+            font-size: 0.8rem;
+            font-weight: 300;
+            border-top: 1px solid rgba(255,215,150,0.3);
+            padding-top: 25px;
+        }
+
+        @media (max-width: 700px) {
+            .menu-container { padding: 25px 18px 35px; }
+            h1 { font-size: 2rem; }
+            .game-title { font-size: 1.3rem; }
+            .game-card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+<div class="menu-container">
+    <h1>🎓 NSTU CARD LAB</h1>
+    <div style="text-align: center;"><div class="sub">Challenge your mind — pick a game</div></div>
+
+    <div class="games-grid">
+        <div class="game-card" data-game="game1">
+            <div class="game-icon">🎓🧩</div>
+            <div class="game-title">Faculty Match</div>
+            <div class="game-desc">Classic memory game: match faculty abbreviations with full names. Relaxing and sharp.</div>
+            <span class="badge">memory · 6 pairs</span>
+        </div>
+
+        <div class="game-card" data-game="game2">
+            <div class="game-icon">🔐💻</div>
+            <div class="game-title">Code Breaker</div>
+            <div class="game-desc">Mastermind‑style: guess the 4‑faculty code. Green = correct place, yellow = wrong place.</div>
+            <span class="badge">logic · deduction</span>
+        </div>
+
+        <div class="game-card" data-game="game3">
+            <div class="game-icon">🧠⚡</div>
+            <div class="game-title">Dean's Memory</div>
+            <div class="game-desc">Watch the dean’s sequence and repeat. Each round grows longer. Train your recall.</div>
+            <span class="badge">recall · Simon says</span>
+        </div>
+
+        <div class="game-card" data-game="game4">
+            <div class="game-icon">📊🎲</div>
+            <div class="game-title">Exam Duel</div>
+            <div class="game-desc">Pick cards to sum as close as possible to the professor’s number. Risk & reward.</div>
+            <span class="badge">optimization · math</span>
+        </div>
+
+        <div class="game-card" data-game="game5">
+            <div class="game-icon">⚗️🤖</div>
+            <div class="game-title">Lab Synthesis</div>
+            <div class="game-desc">Resource management duel vs AI. Collect, craft recipes, first to 3 points wins.</div>
+            <span class="badge">strategy · vs AI</span>
+        </div>
+
+        <div class="game-card" data-game="game6">
+            <div class="game-icon">🧩🃏</div>
+            <div class="game-title">Classic Pairs</div>
+            <div class="game-desc">Original NSTU memory: faculty emoji + full name. Simple and cozy.</div>
+            <span class="badge">memory · 6 pairs</span>
+        </div>
+    </div>
+    <footer>🎓 Novosibirsk State Technical University — interactive puzzle collection. Click any card to start.</footer>
+</div>
+
+<script>
+    const games = {
+        game1: "game1.html",
+        game2: "game2.html",
+        game3: "game3.html",
+        game4: "game4.html",
+        game5: "game5.html",
+        game6: "game6.html"
+    };
+    document.querySelectorAll('.game-card').forEach(card => {
+        card.addEventListener('click', () => {
+            const key = card.getAttribute('data-game');
+            if (games[key]) window.location.href = games[key];
+            else alert("Game file missing. Ensure all files are in same folder.");
+        });
+    });
+</script>
+</body>
+</html>

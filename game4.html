@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NSTU Exam Duel | Card sum game</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            background: radial-gradient(circle at 30% 40%, #2a4a38, #0c2a1c);
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-wrap {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(15px);
+            border-radius: 64px;
+            padding: 28px 25px 35px;
+            border: 1px solid rgba(255,205,100,0.5);
+        }
+        .story { background: #fff3e0; border-radius: 48px; padding: 14px 22px; margin-bottom: 25px; border-left: 14px solid #e68a2e; }
+        .story h1::before { content: "🎓"; font-size: 2rem; margin-right: 10px; }
+        .story-text { background: #fff0cf; border-radius: 60px; padding: 8px 16px; }
+        .game-stats {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #1b3427cc; border-radius: 80px; padding: 8px 20px;
+            margin-bottom: 25px; color: #fff0ba; backdrop-filter: blur(4px);
+            flex-wrap: wrap; gap: 12px;
+        }
+        .stats-left { display: flex; gap: 20px; }
+        .restart-btn, .back-btn {
+            background: #ffa726; border: none; padding: 6px 24px; border-radius: 60px;
+            cursor: pointer; font-weight: bold;
+        }
+        .back-btn { background: #2c5a6e; color: white; }
+        .professor-area { background: #4d311b; border-radius: 60px; padding: 18px; text-align: center; margin-bottom: 25px; }
+        .question { background: #ffefb9; display: inline-block; padding: 14px 32px; border-radius: 80px; font-size: 2.4rem; font-weight: bold; color: #2c472a; }
+        .hand-area { background: #1c3629aa; border-radius: 56px; padding: 18px; margin-bottom: 20px; }
+        .hand-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+        .card {
+            background: white; width: 110px; height: 140px; border-radius: 28px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            cursor: pointer; transition: 0.07s; box-shadow: 0 12px 0 #a5581a;
+            border: 2px solid #ffbc6e;
+        }
+        .card.selected { background: #ffe0a3; box-shadow: 0 0 0 4px #ffaa33, 0 8px 0 #a5581a; transform: translateY(-2px); }
+        .card-value { font-size: 2.2rem; font-weight: 800; }
+        .selected-info { background: #0f241dcc; border-radius: 60px; padding: 16px; text-align: center; margin: 15px 0; backdrop-filter: blur(4px); }
+        .action-btn { background: linear-gradient(110deg, #f5a623, #e07e1a); border: none; font-size: 1.2rem; font-weight: bold; padding: 10px 28px; border-radius: 80px; cursor: pointer; margin-top: 10px; transition: 0.1s; }
+        .message-area { background: #0b2b1ecc; border-radius: 60px; padding: 14px; text-align: center; margin-top: 20px; color: #ffefb9; backdrop-filter: blur(4px); }
+        footer { text-align: center; margin-top: 25px; color: #bbddab; font-size: 0.7rem; }
+        @media (max-width:600px){ .card { width: 75px; height: 100px; } .card-value { font-size: 1.4rem; } }
+    </style>
+</head>
+<body>
+<div class="game-wrap">
+    <div class="story"><h1>📖 NSTU: Exam Duel</h1><div class="story-text">🧑‍🏫 Professor asks difficulty X points. Your cards: 10,20,30,40,50. Pick sum ≤ X and as close as possible. Exact = 10 points. Over = penalty. 5 rounds.</div></div>
+    <div class="game-stats">
+        <div class="stats-left"><div>🏆 Score: <span id="scoreValue">0</span></div><div>📋 Round: <span id="roundValue">1</span> / 5</div></div>
+        <div><button class="back-btn" id="backMenuBtn">← Back to Menu</button><button class="restart-btn" id="restartGame">🔄 New Game</button></div>
+    </div>
+    <div class="professor-area"><div class="question-label">📢 Question difficulty</div><div class="question" id="questionNumber">??</div></div>
+    <div class="hand-area"><div class="hand-title" style="color:#ffecb3;">🎴 Knowledge cards (click to select)</div><div class="hand-cards" id="handCards"></div></div>
+    <div class="selected-info"><div>📊 Selected sum:</div><div class="sum-display" style="font-size:1.6rem; font-weight:bold;" id="sumSelected">0</div><button id="submitAnswerBtn" class="action-btn">✅ ANSWER</button></div>
+    <div class="message-area" id="messageBox">👆 Select cards (sum ≤ question) and press "ANSWER".</div>
+    <footer>🎯 Scoring: exact=10, down = 8 - (diff/5) (min 2). Over = 0 and -2.</footer>
+</div>
+<script>
+    const VALUES = [10,20,30,40,50], ROUNDS = 5;
+    let hand=[], selected=[], question=0, score=0, round=1, canAns=true;
+    const handDiv=document.getElementById('handCards'), qSpan=document.getElementById('questionNumber'), scoreSpan=document.getElementById('scoreValue'), roundSpan=document.getElementById('roundValue'), sumSpan=document.getElementById('sumSelected'), submitBtn=document.getElementById('submitAnswerBtn'), msgBox=document.getElementById('messageBox'), restartBtn=document.getElementById('restartGame');
+    function getQuestion(){ let arr=[20,25,30,35,40,45,50,55,60,65,70,75,80]; return arr[Math.floor(Math.random()*arr.length)]; }
+    function genHand(){ let h=[]; for(let i=0;i<5;i++) h.push(VALUES[Math.floor(Math.random()*VALUES.length)]); return h; }
+    function getSum(){ let s=0; for(let i of selected) s+=hand[i]; return s; }
+    function renderHand(){ handDiv.innerHTML=''; hand.forEach((val,idx)=>{ let card=document.createElement('div'); card.className='card'; if(selected.includes(idx)) card.classList.add('selected'); let valSpan=document.createElement('div'); valSpan.className='card-value'; valSpan.innerText=val; let lab=document.createElement('div'); lab.innerText='points'; card.appendChild(valSpan); card.appendChild(lab); card.addEventListener('click',()=>{ if(!canAns){ msgBox.innerText="Round finished, press 'Next question'."; return; } if(selected.includes(idx)) selected=selected.filter(i=>i!==idx); else selected.push(idx); renderHand(); sumSpan.innerText=getSum(); }); handDiv.appendChild(card); }); sumSpan.innerText=getSum(); }
+    function evaluate(sel,target){ if(sel>target) return {pts:0,pen:true,msg:`Over! ${sel} > ${target}. -2 points`}; let diff=target-sel; if(diff===0) return {pts:10,pen:false,msg:`Perfect! Exact match! +10`}; let pts=8-Math.floor(diff/5); if(pts<2) pts=2; return {pts,pen:false,msg:`Sum ${sel}, ${diff} short. +${pts} points`}; }
+    function finishRound(){ if(!canAns) return; let s=getSum(); if(selected.length===0){ msgBox.innerText="Select at least one card!"; return; } let res=evaluate(s,question); if(res.pen) score=Math.max(0,score-2); else score+=res.pts; scoreSpan.innerText=score; msgBox.innerText=res.msg+` Score: ${score}`; canAns=false; submitBtn.disabled=true; submitBtn.style.opacity="0.6"; if(round<ROUNDS){ let next=document.createElement('button'); next.innerText="➡️ Next question"; next.className="action-btn"; next.style.background="#4c9a6e"; next.addEventListener('click',()=>{ nextRound(); next.remove(); }); submitBtn.parentNode.appendChild(next); } else { let grade=score>=40?"🎉 Increased scholarship!":(score>=20?"👍 Regular scholarship":"📚 Retake next month"); msgBox.innerHTML=`🏁 GAME OVER! Final: ${score}. ${grade}<br>Press "New Game".`; } }
+    function nextRound(){ round++; if(round>ROUNDS) return; roundSpan.innerText=round; question=getQuestion(); qSpan.innerText=question; hand=genHand(); selected=[]; canAns=true; submitBtn.disabled=false; submitBtn.style.opacity="1"; renderHand(); document.querySelectorAll('.action-btn:not(#submitAnswerBtn)').forEach(b=>b.remove()); msgBox.innerText=`🔔 Round ${round}. Difficulty ${question}. Choose cards and answer!`; }
+    function newGame(){ round=1; score=0; scoreSpan.innerText="0"; roundSpan.innerText="1"; question=getQuestion(); qSpan.innerText=question; hand=genHand(); selected=[]; canAns=true; submitBtn.disabled=false; submitBtn.style.opacity="1"; renderHand(); document.querySelectorAll('.action-btn:not(#submitAnswerBtn)').forEach(b=>b.remove()); msgBox.innerText="🎓 New game! Pick cards ≤ difficulty. Good luck!"; }
+    submitBtn.addEventListener('click',finishRound); restartBtn.addEventListener('click',newGame);
+    document.getElementById('backMenuBtn').addEventListener('click', () => { window.location.href = 'index.html'; });
+    newGame();
+</script>
+</body>
+</html>

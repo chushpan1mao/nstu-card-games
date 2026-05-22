@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NSTU Classic Pairs | Memory game</title>
+    <style>
+        * { box-sizing: border-box; margin:0; padding:0; user-select: none; }
+        body {
+            background: radial-gradient(circle at 80% 20%, #1b4e6e, #031e2f);
+            font-family: 'Poppins', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(255,255,245,0.1);
+            backdrop-filter: blur(14px);
+            border-radius: 64px;
+            padding: 28px 25px 35px;
+            border: 1px solid rgba(255,210,100,0.5);
+        }
+        .story { text-align: center; margin-bottom: 25px; }
+        .story h1 { font-size: 2rem; background: linear-gradient(135deg,#ffe6b0,#ffb347); background-clip:text; -webkit-background-clip:text; color:transparent; }
+        .stats { display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.5); border-radius: 80px; padding: 12px 24px; margin-bottom: 30px; color: #ffefc2; flex-wrap: wrap; gap: 12px; }
+        .stats-left { display: flex; gap: 20px; }
+        .new-game-btn, .back-btn {
+            background: #ffaa44; border: none; padding: 6px 24px; border-radius: 60px; cursor: pointer; font-weight: bold;
+        }
+        .back-btn { background: #2c5a6e; color: white; }
+        .cards-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; margin-bottom: 20px; }
+        .card {
+            aspect-ratio: 4/3;
+            background: #fffaf2;
+            border-radius: 32px;
+            cursor: pointer;
+            transition: 0.12s;
+            box-shadow: 0 12px 18px -6px black;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .card.closed { background: linear-gradient(145deg, #2b5a78, #17445e); border: 2px solid #ffcd7e; font-size: 2rem; color: #ffefcf; }
+        .card.opened, .card.matched { background: #fffef0; border: 3px solid #ffaa44; }
+        .card.matched { background: #c8f0d6; border-color: #2e7d32; cursor: default; }
+        footer { text-align: center; margin-top: 25px; color: #cbe0ec; font-size: 0.7rem; }
+        @media (max-width:600px){ .cards-grid { gap: 12px; } .card { font-size: 1.3rem; } }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="story"><h1>🎴 NSTU Classic Pairs</h1><div style="color:#ffefc2;">Match faculty emoji pairs</div></div>
+    <div class="stats">
+        <div class="stats-left"><div>Moves: <span id="moveCounter">0</span></div></div>
+        <div><button class="back-btn" id="backMenuBtn">← Back to Menu</button><button class="new-game-btn" id="resetGame">New Game</button></div>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <footer>NSTU — classic memory</footer>
+</div>
+<script>
+    const FACULTIES = [
+        { short:"FPMI", emoji:"📐" }, { short:"FEN", emoji:"⚡" }, { short:"MTF", emoji:"🔧" },
+        { short:"AVTF", emoji:"💻" }, { short:"REF", emoji:"📡" }, { short:"FB", emoji:"📊" }
+    ];
+    let cards = [], moves = 0, lock = false, opened = [], timeout = null;
+    const grid = document.getElementById('cardsGrid'), moveSpan = document.getElementById('moveCounter');
+    function shuffle(a){ for(let i=a.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+    function build(){ let d=[]; FACULTIES.forEach(f=>{ d.push({id:f.short,emoji:f.emoji,matched:false,open:false}); d.push({id:f.short,emoji:f.emoji,matched:false,open:false}); }); return shuffle(d); }
+    function render(){ grid.innerHTML=''; cards.forEach((c,i)=>{ let div=document.createElement('div'); div.className='card'; if(c.matched)div.classList.add('matched'); else if(c.open)div.classList.add('opened'); else div.classList.add('closed'); if(c.open||c.matched) div.innerText=c.emoji; else div.innerText='🎓'; div.addEventListener('click',()=>onClick(i)); grid.appendChild(div); }); }
+    function onClick(i){ if(lock||cards[i].matched||cards[i].open||opened.length>=2) return; cards[i].open=true; render(); opened.push(i); if(opened.length===2){ moves++; moveSpan.innerText=moves; let a=opened[0],b=opened[1]; if(cards[a].id===cards[b].id){ cards[a].matched=true; cards[b].matched=true; opened=[]; render(); if(cards.every(c=>c.matched)) setTimeout(()=>alert(`Victory in ${moves} moves!`),100); } else { lock=true; timeout=setTimeout(()=>{ if(!cards[a].matched)cards[a].open=false; if(!cards[b].matched)cards[b].open=false; opened=[]; render(); lock=false; },800); } } }
+    function reset(){ if(timeout)clearTimeout(timeout); lock=false; opened=[]; moves=0; moveSpan.innerText='0'; cards=build(); render(); }
+    document.getElementById('resetGame').addEventListener('click',reset);
+    document.getElementById('backMenuBtn').addEventListener('click', () => { window.location.href = 'index.html'; });
+    reset();
+</script>
+</body>
+</html>
